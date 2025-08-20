@@ -1,0 +1,28 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme. -->
+    <style name="Theme.Chatfe" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Primary brand color. -->
+        <item name="colorPrimary">@color/purple_500</item>
+        <item name="colorPrimaryVariant">@color/purple_700</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <!-- Secondary brand color. -->
+        <item name="colorSecondary">@color/teal_200</item>
+        <item name="colorSecondaryVariant">@color/teal_700</item>
+        <item name="colorOnSecondary">@color/black</item>
+        <!-- Status bar color. -->
+        <!-- Customize your theme here. -->
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/black</item>
+    </style>
+    <!-- Tema untuk Splash -->
+    <style name="Theme.Chatfe.Splash" parent="Theme.SplashScreen">
+        <!-- Warna latar saat loading -->
+        <item name="windowSplashScreenBackground">@color/splash_bg</item>
+        <!-- Ikon (vector/mipmap). Bisa pakai ic_launcher atau ikon robot kamu -->
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <!-- Opsional: background bulat di belakang ikon -->
+        <item name="windowSplashScreenIconBackgroundColor">@color/splash_icon_bg</item>
+        <!-- Setelah splash selesai, pakai tema utama -->
+        <item name="postSplashScreenTheme">@style/Theme.Chatfe</item>
+    </style>
+</resources>

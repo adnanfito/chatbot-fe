@@ -17,6 +17,10 @@ class ChatViewModel(private val chatApi: ChatApi): ViewModel() {
     private val _state = MutableStateFlow(ChatUiState())
     val state = _state.asStateFlow()
 
+    private companion object {
+        const val DEFAULT_MODEL = "openai/gpt-oss-120b"
+    }
+
     fun loadHistory(conversationId: String) {
         viewModelScope.launch {
             try {
@@ -36,7 +40,7 @@ class ChatViewModel(private val chatApi: ChatApi): ViewModel() {
     fun onInputChange(t: String) { _state.value = _state.value.copy(input = t) }
 
 
-    fun send(model: String) {
+    fun send(model: String = DEFAULT_MODEL) {
         val prompt = _state.value.input.trim()
         if (prompt.isEmpty()) return
         val currentId = _state.value.conversationId

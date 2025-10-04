@@ -23,7 +23,11 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 class ChatApi(private val client: HttpClient) {
-    data class ChatParams(val model: String, val conversationId: String? = null, val prompt: String)
+    data class ChatParams(
+        val model: String = "openai/gpt-oss-120b",
+        val conversationId: String? = null,
+        val prompt: String
+    )
 
     private val json = Json { ignoreUnknownKeys = true }
 

@@ -1,4 +1,4 @@
-package com.example.chat_fe.ui
+﻿package com.example.chat_fe.ui
 
 import android.net.Uri
 import androidx.compose.foundation.layout.Box
@@ -13,13 +13,11 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-
-// Screens
+import com.example.chat_fe.ui.screens.ChatScreen
+import com.example.chat_fe.ui.screens.ConversationListScreen
+import com.example.chat_fe.ui.screens.ProfileScreen
 import com.example.chat_fe.ui.screens.LoginScreen
 import com.example.chat_fe.ui.screens.SignupScreen
-import com.example.chat_fe.ui.screens.ConversationListScreen
-import com.example.chat_fe.ui.screens.ChatScreen
-import com.example.chat_fe.ui.screens.ProfileScreen
 
 // DI
 import com.example.chat_fe.di.AppGraph
@@ -44,13 +42,13 @@ fun ChatApp() {
             }
         }
 
-// home: chat baru (landing)
+        // 2) home: chat baru (landing)
         composable("home") {
             ChatScreen(
                 conversationId = null,
                 title = null,
                 onBack = { /* no-op */ },
-                onOpenConversations = { nav.navigate("list") }      // ✅
+                onOpenConversations = { nav.navigate("list") }
             )
         }
 
@@ -82,39 +80,56 @@ fun ChatApp() {
         composable("list") {
             ConversationListScreen(
                 onOpen = { id, title ->
-                    nav.navigate(routeToChat(id, title))
+                    nav.navigate(buildChatRoute(id, title))
                 },
-                onProfile = { nav.navigate("me") }
+                onProfile = { nav.navigate("profile") }
             )
         }
 
-// chat existing
+        // 6) Route chat dengan argumen query opsional
         composable(
-            route = "chat/{id}?t={t}",
+            route = "chat?conversationId={conversationId}&title={title}",
             arguments = listOf(
-                navArgument("id") { type = NavType.StringType; nullable = true },
-                navArgument("t")  { type = NavType.StringType; defaultValue = "" }
+                navArgument("conversationId") { type = NavType.StringType; nullable = true; defaultValue = null },
+                navArgument("title") { type = NavType.StringType; nullable = true; defaultValue = null }
             )
-        ) { backStack ->
-            val id = backStack.arguments?.getString("id")?.takeIf { it != "null" }
-            val title = backStack.arguments?.getString("t")
+        ) { backStackEntry ->
+            val conversationId = backStackEntry.arguments?.getString("conversationId")
+            val titleArg = backStackEntry.arguments?.getString("title")
             ChatScreen(
-                conversationId = id,
-                title = title,
-                onBack = { nav.popBackStack() },
-                onOpenConversations = { nav.navigate("list") }      // ✅
+                conversationId = conversationId,
+                title = titleArg,
+                onBack = { if (!nav.navigateUp()) nav.popBackStack() },
+                onOpenConversations = { nav.navigate("list") },
+                onOpenProfile = { nav.navigate("profile") }
             )
         }
 
-        // 7) Profile → logout kembali ke login
+        // 7) route profile
+        composable("profile") {
+            ProfileScreen(
+                onLoggedOut = { nav.popBackStack() },
+                onOpenConversations = { nav.navigate("list") }
+            )
+        }
+
+        // 8) Profile lama ("me") tetap bisa dipakai jika masih ada pemanggil
         composable("me") {
-            ProfileScreen(onLoggedOut = {
-                nav.navigate("login") { popUpTo(0) }
-            })
+            ProfileScreen(
+                onLoggedOut = {
+                    nav.navigate("login") { popUpTo(0) }
+                },
+                onOpenConversations = { nav.navigate("list") }
+            )
         }
     }
 }
 
-// Helper bikin route chat yang aman (judul di-encode)
-private fun routeToChat(id: String?, title: String?): String =
-    "chat/${id ?: "null"}?t=${Uri.encode(title ?: "")}"
+// Helper: bangun route chat dengan query opsional yang cocok dengan definisi route
+private fun buildChatRoute(id: String?, title: String?): String {
+    val params = buildList {
+        if (!id.isNullOrBlank()) add("conversationId=${Uri.encode(id)}")
+        if (!title.isNullOrBlank()) add("title=${Uri.encode(title)}")
+    }.joinToString("&")
+    return if (params.isEmpty()) "chat" else "chat?$params"
+}

@@ -11,12 +11,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Send
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.foundation.text.KeyboardActions
@@ -26,7 +28,8 @@ import androidx.compose.ui.unit.dp
 import com.example.chat_fe.di.AppGraph
 import com.example.chat_fe.ui.state.ChatUiState
 import com.example.chat_fe.vm.ChatViewModel
-import androidx.compose.material.icons.rounded.List // ⬅️ import ikon
+import androidx.compose.material.icons.rounded.List 
+import androidx.compose.ui.unit.sp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -34,13 +37,30 @@ fun ChatScreen(
     conversationId: String?,
     title: String?,
     onBack: () -> Unit,
-    onOpenConversations: () -> Unit   // ✅ baru
+    onOpenConversations: () -> Unit,
+    onOpenProfile: () -> Unit = {}
 ) {
-    val vm = remember { ChatViewModel(AppGraph.chatApi) }
-    LaunchedEffect(conversationId) { vm.setConversation(conversationId, title) }
-    LaunchedEffect(conversationId) { conversationId?.let { vm.loadHistory(it) } }
+    // Gunakan key conversationId agar VM di-reset saat ganti chat
+    val vm = remember(conversationId) { ChatViewModel(AppGraph.chatApi) }
+    
+    // Load conversation dan history saat conversationId berubah
+    LaunchedEffect(conversationId) {
+        vm.setConversation(conversationId, title)
+        conversationId?.let { vm.loadHistory(it) }
+    }
+    
     val state by vm.state.collectAsState()
 
+    // Prioritaskan title dari argumen route → fallback ke state.title → "New Chat"
+    val displayTitle by remember(title, state.title) {
+        mutableStateOf(
+            when {
+                !title.isNullOrBlank() -> title
+                !state.title.isNullOrBlank() -> state.title
+                else -> "New Chat"
+            }!!
+        )
+    }
     BackHandler { onBack() }
 
     val listState = rememberLazyListState()
@@ -50,28 +70,59 @@ fun ChatScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(state.title ?: "New chat") },
+            CenterAlignedTopAppBar(
+                title = {
+                    Text(
+                        text = displayTitle,
+                        style = MaterialTheme.typography.titleLarge.copy(
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                            color = Color(0xFFF8FAFC)
+                        ),
+                        color = Color(0xFFF8FAFC)
+                    ) 
+                },
                 navigationIcon = {
                     if (conversationId != null) {
                         IconButton(onClick = onBack) {
-                            Icon(Icons.Rounded.ArrowBack, contentDescription = "Back")
+                            Icon(
+                                Icons.Rounded.ArrowBack, 
+                                contentDescription = "Back",
+                                tint = Color(0xFFB8BCC8)
+                            )
+                        }
+                    } else {
+                        IconButton(onClick = onOpenConversations) {
+                            Icon(
+                                Icons.Rounded.List, 
+                                contentDescription = "Conversations",
+                                tint = Color(0xFFB8BCC8)
+                            )
                         }
                     }
                 },
                 actions = {
-                    IconButton(onClick = onOpenConversations) {               // ✅ tombol ke Conversations
-                        Icon(Icons.Rounded.List, contentDescription = "Conversations")
+                    IconButton(onClick = onOpenProfile) {
+                        Icon(
+                            Icons.Rounded.Person,
+                            contentDescription = "Profile",
+                            tint = Color(0xFFB8BCC8)
+                        )
                     }
-                    IconButton(onClick = { /* future: menu */ }) {
-                        Icon(Icons.Rounded.MoreVert, contentDescription = "More")
-                    }
-                }
+                },
+                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                    containerColor = Color(0xFF0D0E0F),
+                    titleContentColor = Color(0xFFF8FAFC)
+                )
             )
         },
         contentWindowInsets = WindowInsets.statusBars.only(WindowInsetsSides.Top)
     ) { inner ->
-        Column(Modifier.fillMaxSize().padding(inner)) {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .background(Color(0xFF0F172A))
+                .padding(inner)
+        ) {
 
             if (state.messages.isEmpty()) {
                 // Landing / empty state seperti di gambar
@@ -87,7 +138,7 @@ fun ChatScreen(
             Composer(
                 value = state.input,
                 onValueChange = vm::onInputChange,
-                onSend = { vm.send("llama-3.3-70b-versatile") },
+                onSend = { vm.send() },
                 sending = state.isStreaming
             )
         }
@@ -99,25 +150,30 @@ private fun EmptyGreeting(modifier: Modifier = Modifier) {
     Box(
         modifier
             .fillMaxWidth()
-            .padding(horizontal = 24.dp),
+            .background(Color(0xFF0F172A))
+            .padding(horizontal = 32.dp),
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            // Avatar besar bot
-            Box(
-                Modifier
-                    .size(96.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primaryContainer),
-                contentAlignment = Alignment.Center
-            ) {
-                Text("🤖", style = MaterialTheme.typography.headlineMedium)
-            }
-            Spacer(Modifier.height(24.dp))
-            // Dua gelembung sapaan
-            AssistBubble("Hello! 👋")
-            Spacer(Modifier.height(8.dp))
-            AssistBubble("How can I help?")
+            // Greeting title
+            Text(
+                "Simsimi",
+                style = MaterialTheme.typography.displayMedium.copy(
+                    color = Color(0xFFF1F5F9)
+                ),
+                color = Color(0xFFF1F5F9),
+                textAlign = TextAlign.Center
+            )
+            Spacer(Modifier.height(16.dp))
+            
+            Text(
+                "Start a conversation",
+                style = MaterialTheme.typography.bodyLarge.copy(
+                    color = Color(0xFF64748B)
+                ),
+                color = Color(0xFF64748B),
+                textAlign = TextAlign.Center
+            )
         }
     }
 }
@@ -125,11 +181,18 @@ private fun EmptyGreeting(modifier: Modifier = Modifier) {
 @Composable
 private fun AssistBubble(text: String) {
     Surface(
-        color = MaterialTheme.colorScheme.surfaceVariant,
+        color = Color(0xFF1F2937),
         shape = RoundedCornerShape(18.dp),
         tonalElevation = 1.dp
     ) {
-        Text(text, modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp))
+        Text(
+            text = text, 
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+            style = MaterialTheme.typography.bodyMedium.copy(
+                color = Color(0xFFE2E8F0)
+            ),
+            color = Color(0xFFE2E8F0)
+        )
     }
 }
 
@@ -137,18 +200,39 @@ private fun AssistBubble(text: String) {
 private fun BotAvatar() {
     Surface(
         modifier = Modifier.size(32.dp),
-        color = MaterialTheme.colorScheme.primaryContainer,
+        color = Color(0xFF1F2937),
         shape = CircleShape
-    ) { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text("🤖") } }
+    ) { 
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { 
+            Text(
+                "🤖",
+                style = MaterialTheme.typography.titleMedium.copy(
+                    color = Color(0xFFE2E8F0)
+                ),
+                color = Color(0xFFE2E8F0)
+            ) 
+        } 
+    }
 }
 
 @Composable
 private fun UserAvatar() {
     Surface(
         modifier = Modifier.size(28.dp),
-        color = MaterialTheme.colorScheme.tertiaryContainer,
+        color = Color(0xFF6366F1),
         shape = CircleShape
-    ) { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text("🙂", textAlign = TextAlign.Center) } }
+    ) { 
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { 
+            Text(
+                "🙂", 
+                textAlign = TextAlign.Center,
+                style = MaterialTheme.typography.titleSmall.copy(
+                    color = Color(0xFFF8FAFC)
+                ),
+                color = Color(0xFFF8FAFC)
+            ) 
+        } 
+    }
 }
 
 @Composable
@@ -157,37 +241,52 @@ private fun MessagesList(
     modifier: Modifier = Modifier,
     listState: androidx.compose.foundation.lazy.LazyListState = rememberLazyListState()
 ) {
-    val bg = MaterialTheme.colorScheme.surface
+    val bg = Color(0xFF0F172A)
     Box(modifier.background(bg)) {
         LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 12.dp),
+            modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
             state = listState,
             reverseLayout = true,
-            contentPadding = PaddingValues(top = 12.dp, bottom = 96.dp)
+            contentPadding = PaddingValues(top = 16.dp, bottom = 100.dp)
         ) {
             items(state.messages.asReversed()) { m ->
                 val isUser = m.role == "user"
                 val bubbleColor =
-                    if (isUser) MaterialTheme.colorScheme.primaryContainer
-                    else MaterialTheme.colorScheme.surfaceVariant
+                    if (isUser) Color(0xFF6366F1)
+                    else Color(0xFF1F2937)
                 val shape: Shape = RoundedCornerShape(
-                    topStart = 18.dp, topEnd = 18.dp,
-                    bottomEnd = if (isUser) 4.dp else 18.dp,
-                    bottomStart = if (isUser) 18.dp else 4.dp
+                    topStart = 20.dp, topEnd = 20.dp,
+                    bottomEnd = if (isUser) 6.dp else 20.dp,
+                    bottomStart = if (isUser) 20.dp else 6.dp
                 )
 
                 Row(
-                    Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 10.dp)
+                        .padding(horizontal = 6.dp),
                     horizontalArrangement = if (isUser) Arrangement.End else Arrangement.Start,
                     verticalAlignment = Alignment.Bottom
                 ) {
-                    if (!isUser) {
-                        BotAvatar()
-                        Spacer(Modifier.width(8.dp))
-                    }
 
-                    Surface(color = bubbleColor, tonalElevation = 1.dp, shape = shape) {
-                        Text(m.content, modifier = Modifier.padding(14.dp))
+
+                    Surface(
+                        color = bubbleColor, 
+                        tonalElevation = 0.dp,
+                        shadowElevation = 4.dp,
+                        shape = shape,
+                        modifier = Modifier.widthIn(max = 300.dp)
+                    ) {
+                        Text(
+                            text = m.content, 
+                            modifier = Modifier.padding(horizontal = 18.dp, vertical = 14.dp),
+                            style = MaterialTheme.typography.bodyLarge.copy(
+                                lineHeight = 22.sp,
+                                letterSpacing = 0.15.sp,
+                                color = if (isUser) Color(0xFFF8FAFC) else Color(0xFFE2E8F0)
+                            ),
+                            color = if (isUser) Color(0xFFF8FAFC) else Color(0xFFE2E8F0)
+                        )
                     }
 
                     if (isUser) {
@@ -207,30 +306,59 @@ private fun Composer(
     onSend: () -> Unit,
     sending: Boolean
 ) {
-    Surface(tonalElevation = 2.dp) {
+    Surface(
+        tonalElevation = 3.dp,
+        color = Color(0xFF0F172A)
+    ) {
         Row(
             Modifier
                 .fillMaxWidth()
                 .imePadding()
                 .navigationBarsPadding()
-                .padding(12.dp),
+                .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             OutlinedTextField(
                 value = value,
                 onValueChange = onValueChange,
                 modifier = Modifier.weight(1f),
-                placeholder = { Text("Message…") },
+                placeholder = { 
+                    Text(
+                        "Type your message...",
+                        color = Color(0xFF64748B)
+                    ) 
+                },
                 singleLine = true,
-                shape = RoundedCornerShape(24.dp),
+                shape = RoundedCornerShape(28.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = Color(0xFF6366F1),
+                    unfocusedBorderColor = Color(0xFF475569),
+                    focusedTextColor = Color(0xFFE2E8F0),
+                    unfocusedTextColor = Color(0xFFE2E8F0),
+                    focusedPlaceholderColor = Color(0xFF64748B),
+                    unfocusedPlaceholderColor = Color(0xFF64748B)
+                ),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                 keyboardActions = KeyboardActions(onSend = { if (value.isNotBlank() && !sending) onSend() })
             )
-            Spacer(Modifier.width(8.dp))
-            FilledTonalIconButton(
+            Spacer(Modifier.width(12.dp))
+            FilledIconButton(
                 onClick = onSend,
-                enabled = value.isNotBlank() && !sending
-            ) { Icon(Icons.Rounded.Send, contentDescription = "Send") }
+                enabled = value.isNotBlank() && !sending,
+                colors = IconButtonDefaults.filledIconButtonColors(
+                    containerColor = if (value.isNotBlank() && !sending) 
+                        Color(0xFF6366F1) 
+                    else Color(0xFF334155)
+                )
+            ) { 
+                Icon(
+                    Icons.Rounded.Send, 
+                    contentDescription = "Send",
+                    tint = if (value.isNotBlank() && !sending) 
+                        Color(0xFFF8FAFC) 
+                    else Color(0xFF64748B)
+                ) 
+            }
         }
     }
 }

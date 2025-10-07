@@ -17,11 +17,11 @@
     <!-- Tema untuk Splash -->
     <style name="Theme.Chatfe.Splash" parent="Theme.SplashScreen">
         <!-- Warna latar saat loading -->
-        <item name="windowSplashScreenBackground">@color/splash_bg</item>
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
         <!-- Ikon (vector/mipmap). Bisa pakai ic_launcher atau ikon robot kamu -->
-        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
-        <!-- Opsional: background bulat di belakang ikon -->
-        <item name="windowSplashScreenIconBackgroundColor">@color/splash_icon_bg</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/chatme</item>
+        <!-- Durasi animasi splash screen -->
+        <item name="windowSplashScreenAnimationDuration">1000</item>
         <!-- Setelah splash selesai, pakai tema utama -->
         <item name="postSplashScreenTheme">@style/Theme.Chatfe</item>
     </style>

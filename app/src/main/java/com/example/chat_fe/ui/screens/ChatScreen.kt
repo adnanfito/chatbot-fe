@@ -179,70 +179,12 @@ private fun EmptyGreeting(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun AssistBubble(text: String) {
-    Surface(
-        color = Color(0xFF1F2937),
-        shape = RoundedCornerShape(18.dp),
-        tonalElevation = 1.dp
-    ) {
-        Text(
-            text = text, 
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-            style = MaterialTheme.typography.bodyMedium.copy(
-                color = Color(0xFFE2E8F0)
-            ),
-            color = Color(0xFFE2E8F0)
-        )
-    }
-}
-
-@Composable
-private fun BotAvatar() {
-    Surface(
-        modifier = Modifier.size(32.dp),
-        color = Color(0xFF1F2937),
-        shape = CircleShape
-    ) { 
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { 
-            Text(
-                "🤖",
-                style = MaterialTheme.typography.titleMedium.copy(
-                    color = Color(0xFFE2E8F0)
-                ),
-                color = Color(0xFFE2E8F0)
-            ) 
-        } 
-    }
-}
-
-@Composable
-private fun UserAvatar() {
-    Surface(
-        modifier = Modifier.size(28.dp),
-        color = Color(0xFF6366F1),
-        shape = CircleShape
-    ) { 
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { 
-            Text(
-                "🙂", 
-                textAlign = TextAlign.Center,
-                style = MaterialTheme.typography.titleSmall.copy(
-                    color = Color(0xFFF8FAFC)
-                ),
-                color = Color(0xFFF8FAFC)
-            ) 
-        } 
-    }
-}
-
-@Composable
 private fun MessagesList(
     state: ChatUiState,
     modifier: Modifier = Modifier,
     listState: androidx.compose.foundation.lazy.LazyListState = rememberLazyListState()
 ) {
-    val bg = Color(0xFF0F172A)
-    Box(modifier.background(bg)) {
+    Box(modifier.background(Color(0xFF0F172A))) {
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
             state = listState,
@@ -291,7 +233,6 @@ private fun MessagesList(
 
                     if (isUser) {
                         Spacer(Modifier.width(8.dp))
-                        UserAvatar()
                     }
                 }
             }

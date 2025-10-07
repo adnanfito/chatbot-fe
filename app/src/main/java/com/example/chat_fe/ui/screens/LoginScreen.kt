@@ -31,194 +31,206 @@ fun LoginScreen(onLoggedIn: () -> Unit, onSignup: () -> Unit) {
     var showPassword by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        Color(0xFF121212),
-                        Color(0xFF1E1E1E)
+    Scaffold(
+        containerColor = Color(0xFF0F172A), // sama dengan ChatScreen
+    ) { padding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(
+                            Color(0xFF121212),
+                            Color(0xFF1E1E1E)
+                        )
                     )
                 )
-            )
-    ) {
-        Card(
-            modifier = Modifier
-                .align(Alignment.Center)
-                .padding(32.dp)
-                .widthIn(max = 400.dp),
-            shape = RoundedCornerShape(28.dp),
-            elevation = CardDefaults.cardElevation(defaultElevation = 16.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = Color(0xFF2D2D2D)
-            )
         ) {
-            Column(
+            Card(
                 modifier = Modifier
+                    .align(Alignment.Center)
                     .padding(32.dp)
-                    .fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally
+                    .widthIn(max = 400.dp),
+                shape = RoundedCornerShape(28.dp),
+                elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = Color(0xFF1F2937) // card background
+                )
             ) {
-                Spacer(modifier = Modifier.height(8.dp))
+                Column(
+                    modifier = Modifier
+                        .padding(32.dp)
+                        .fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Spacer(modifier = Modifier.height(8.dp))
 
-                // Title
-                Text(
-                    text = "Welcome Back",
-                    style = MaterialTheme.typography.headlineMedium.copy(
-                        fontWeight = FontWeight.Bold
-                    ),
-                    color = Color.White
-                )
-
-                Text(
-                    text = "Sign in to continue",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = Color.Gray,
-                    modifier = Modifier.padding(top = 4.dp)
-                )
-
-                Spacer(modifier = Modifier.height(32.dp))
-
-                // Email Field
-                OutlinedTextField(
-                    value = email,
-                    onValueChange = {
-                        email = it
-                        error = null
-                    },
-                    label = { Text("Email", color = Color.Gray) },
-                    leadingIcon = {
-                        Icon(
-                            Icons.Default.Email,
-                            contentDescription = "Email",
-                            tint = Color.Gray
+                    // Title
+                    Text(
+                        "Welcome Back",
+                        style = MaterialTheme.typography.headlineMedium.copy(
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFFF8FAFC) // text primary
                         )
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Color(0xFF6200EA),
-                        unfocusedBorderColor = Color.Gray.copy(alpha = 0.5f),
-                        focusedTextColor = Color.White,
-                        unfocusedTextColor = Color.White,
-                        cursorColor = Color(0xFF6200EA)
-                    ),
-                    singleLine = true
-                )
+                    )
 
-                Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        "Sign in to your account",
+                        style = MaterialTheme.typography.bodyLarge.copy(
+                            color = Color(0xFF64748B) // text secondary
+                        ),
+                        modifier = Modifier.padding(top = 4.dp)
+                    )
 
-                // Password Field
-                OutlinedTextField(
-                    value = pass,
-                    onValueChange = {
-                        pass = it
-                        error = null
-                    },
-                    label = { Text("Password", color = Color.Gray) },
-                    leadingIcon = {
-                        Icon(
-                            Icons.Default.Lock,
-                            contentDescription = "Password",
-                            tint = Color.Gray
-                        )
-                    },
-                    trailingIcon = {
-                        IconButton(onClick = { showPassword = !showPassword }) {
+                    Spacer(modifier = Modifier.height(32.dp))
+
+                    // Email Field
+                    OutlinedTextField(
+                        value = email,
+                        onValueChange = {
+                            email = it
+                            error = null
+                        },
+                        label = { Text("Email", color = Color.Gray) },
+                        leadingIcon = {
                             Icon(
-                                if (showPassword) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                                contentDescription = if (showPassword) "Hide password" else "Show password",
+                                Icons.Default.Email,
+                                contentDescription = "Email",
                                 tint = Color.Gray
                             )
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Color(0xFF6200EA),
-                        unfocusedBorderColor = Color.Gray.copy(alpha = 0.5f),
-                        focusedTextColor = Color.White,
-                        unfocusedTextColor = Color.White,
-                        cursorColor = Color(0xFF6200EA)
-                    ),
-                    visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
-                    singleLine = true
-                )
-
-                // Error Message
-                if (error != null) {
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = error!!,
-                        color = Color(0xFFFF6B6B),
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                // Login Button
-                Button(
-                    onClick = {
-                        scope.launch {
-                            try {
-                                val res = AppGraph.authApi.login(AuthBody(email, pass))
-                                val at = res.access_token
-                                val rt = res.refresh_token
-                                if (at != null) {
-                                    AppGraph.tokenStore.save(at, rt ?: "")
-                                    onLoggedIn()
-                                } else {
-                                    error = "Authentication failed"
-                                }
-                            } catch (e: Exception) {
-                                error = e.message ?: "Login failed"
-                            }
-                        }
-                    },
-                    enabled = email.isNotBlank() && pass.isNotBlank(),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(52.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF6200EA),
-                        disabledContainerColor = Color.Gray
-                    )
-                ) {
-                    Text(
-                        "Sign In",
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            fontWeight = FontWeight.SemiBold
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = Color(0xFF6366F1),
+                            unfocusedBorderColor = Color(0xFF374151),
+                            focusedLabelColor = Color(0xFF6366F1),
+                            unfocusedLabelColor = Color(0xFF64748B),
+                            focusedTextColor = Color(0xFFF8FAFC),
+                            unfocusedTextColor = Color(0xFFF8FAFC),
+                            cursorColor = Color(0xFF6366F1),
+                            focusedContainerColor = Color(0xFF374151),
+                            unfocusedContainerColor = Color(0xFF374151)
                         ),
-                        color = Color.White
+                        singleLine = true
                     )
-                }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(16.dp))
 
-                // Sign Up Link
-                Row(
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "Don't have an account? ",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Color.Gray
+                    // Password Field
+                    OutlinedTextField(
+                        value = pass,
+                        onValueChange = {
+                            pass = it
+                            error = null
+                        },
+                        label = { Text("Password", color = Color.Gray) },
+                        leadingIcon = {
+                            Icon(
+                                Icons.Default.Lock,
+                                contentDescription = "Password",
+                                tint = Color.Gray
+                            )
+                        },
+                        trailingIcon = {
+                            IconButton(onClick = { showPassword = !showPassword }) {
+                                Icon(
+                                    if (showPassword) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                                    contentDescription = if (showPassword) "Hide password" else "Show password",
+                                    tint = Color.Gray
+                                )
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = Color(0xFF6366F1),
+                            unfocusedBorderColor = Color(0xFF374151),
+                            focusedLabelColor = Color(0xFF6366F1),
+                            unfocusedLabelColor = Color(0xFF64748B),
+                            focusedTextColor = Color(0xFFF8FAFC),
+                            unfocusedTextColor = Color(0xFFF8FAFC),
+                            cursorColor = Color(0xFF6366F1),
+                            focusedContainerColor = Color(0xFF374151),
+                            unfocusedContainerColor = Color(0xFF374151)
+                        ),
+                        visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
+                        singleLine = true
                     )
-                    TextButton(
-                        onClick = onSignup,
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+
+                    // Error Message
+                    if (error != null) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            error!!,
+                            color = Color(0xFFEF4444), // error color
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(24.dp))
+
+                    // Login Button
+                    Button(
+                        onClick = {
+                            scope.launch {
+                                try {
+                                    val res = AppGraph.authApi.login(AuthBody(email, pass))
+                                    val at = res.access_token
+                                    val rt = res.refresh_token
+                                    if (at != null) {
+                                        AppGraph.tokenStore.save(at, rt ?: "")
+                                        onLoggedIn()
+                                    } else {
+                                        error = "Authentication failed"
+                                    }
+                                } catch (e: Exception) {
+                                    error = e.message ?: "Login failed"
+                                }
+                            }
+                        },
+                        enabled = email.isNotBlank() && pass.isNotBlank(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(52.dp),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF6366F1),
+                            contentColor = Color(0xFFF8FAFC)
+                        )
                     ) {
                         Text(
-                            "Sign Up",
-                            style = MaterialTheme.typography.bodyMedium.copy(
+                            "Sign In",
+                            style = MaterialTheme.typography.titleMedium.copy(
                                 fontWeight = FontWeight.SemiBold
                             ),
-                            color = Color(0xFF6200EA)
+                            color = Color.White
                         )
+                    }
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    // Sign Up Link
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Don't have an account? ",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Color.Gray
+                        )
+                        TextButton(
+                            onClick = onSignup,
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+                        ) {
+                            Text(
+                                "Sign Up",
+                                style = MaterialTheme.typography.bodyMedium.copy(
+                                    fontWeight = FontWeight.SemiBold
+                            ),
+                                color = Color(0xFF6200EA)
+                            )
+                        }
                     }
                 }
             }

@@ -100,8 +100,7 @@ fun ChatApp() {
                 conversationId = conversationId,
                 title = titleArg,
                 onBack = { if (!nav.navigateUp()) nav.popBackStack() },
-                onOpenConversations = { nav.navigate("list") },
-                onOpenProfile = { nav.navigate("profile") }
+                onOpenConversations = { nav.navigate("list") }
             )
         }
 
@@ -109,16 +108,6 @@ fun ChatApp() {
         composable("profile") {
             ProfileScreen(
                 onLoggedOut = { nav.popBackStack() },
-                onOpenConversations = { nav.navigate("list") }
-            )
-        }
-
-        // 8) Profile lama ("me") tetap bisa dipakai jika masih ada pemanggil
-        composable("me") {
-            ProfileScreen(
-                onLoggedOut = {
-                    nav.navigate("login") { popUpTo(0) }
-                },
                 onOpenConversations = { nav.navigate("list") }
             )
         }

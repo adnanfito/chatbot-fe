@@ -30,12 +30,19 @@ import com.example.chat_fe.di.AppGraph
 import com.example.chat_fe.model.Conversation
 import kotlinx.coroutines.launch
 
+private object ConversationColors {
+    val Background = Color(0xFF0F172A)
+    val CardBackground = Color(0xFF1F2937)
+    val TextPrimary = Color(0xFFF8FAFC)
+    val TextSecondary = Color(0xFF64748B)
+    val Accent = Color(0xFF6366F1)
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ConversationListScreen(
     onOpen: (String?, String?) -> Unit,
-    onProfile: () -> Unit,
-    onBack: () -> Unit = {}
+    onProfile: () -> Unit
 ) {
     var conversations by remember { mutableStateOf<List<Conversation>>(emptyList()) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -61,8 +68,7 @@ fun ConversationListScreen(
                         style = MaterialTheme.typography.titleLarge.copy(
                             fontWeight = FontWeight.SemiBold,
                             color = Color(0xFFF8FAFC)
-                        ),
-                        color = Color(0xFFF8FAFC)
+                        )
                     )
                 },
                 actions = {
@@ -88,8 +94,7 @@ fun ConversationListScreen(
                         style = MaterialTheme.typography.labelLarge.copy(
                             fontWeight = FontWeight.SemiBold,
                             color = Color(0xFFF8FAFC)
-                        ),
-                        color = Color(0xFFF8FAFC)
+                        )
                     )
                 },
                 icon = { 
@@ -142,7 +147,6 @@ fun ConversationListScreen(
                         style = MaterialTheme.typography.headlineSmall.copy(
                             color = Color(0xFFF1F5F9)
                         ),
-                        color = Color(0xFFF1F5F9),
                         textAlign = TextAlign.Center
                     )
                     Spacer(Modifier.height(8.dp))
@@ -151,7 +155,6 @@ fun ConversationListScreen(
                         style = MaterialTheme.typography.bodyLarge.copy(
                             color = Color(0xFF64748B)
                         ),
-                        color = Color(0xFF64748B),
                         textAlign = TextAlign.Center
                     )
                 }
@@ -194,8 +197,7 @@ fun ConversationListScreen(
                     style = MaterialTheme.typography.headlineSmall.copy(
                         fontWeight = FontWeight.SemiBold,
                         color = Color(0xFFF8FAFC)
-                    ),
-                    color = Color(0xFFF8FAFC)
+                    )
                 )
             },
             text = {
@@ -277,8 +279,7 @@ fun ConversationListScreen(
                     style = MaterialTheme.typography.headlineSmall.copy(
                         fontWeight = FontWeight.SemiBold,
                         color = Color(0xFFF8FAFC)
-                    ),
-                    color = Color(0xFFF8FAFC)
+                    )
                 )
             },
             text = {
@@ -286,8 +287,7 @@ fun ConversationListScreen(
                     "This will permanently delete \"${selectedConversation!!.title ?: "Untitled Chat"}\" and all its messages. This action cannot be undone.",
                     style = MaterialTheme.typography.bodyMedium.copy(
                         color = Color(0xFFE2E8F0)
-                    ),
-                    color = Color(0xFFE2E8F0)
+                    )
                 )
             },
             confirmButton = {
@@ -431,8 +431,7 @@ private fun SwipeableConversationCard(
                         style = MaterialTheme.typography.titleMedium.copy(
                             fontWeight = FontWeight.Medium,
                             color = Color(0xFFF8FAFC)
-                        ),
-                        color = Color(0xFFF8FAFC)
+                        )
                     )
                 },
                 supportingContent = {
@@ -440,8 +439,7 @@ private fun SwipeableConversationCard(
                         text = "ID: ${conversation.id.take(8)}...",
                         style = MaterialTheme.typography.bodySmall.copy(
                             color = Color(0xFF64748B)
-                        ),
-                        color = Color(0xFF64748B)
+                        )
                     )
                 },
                 trailingContent = {
